@@ -18,11 +18,17 @@
 #pragma clang diagnostic ignored "-Wnullability-completeness"
 
 #define XC_EXPORT OS_EXPORT
-#define XC_HIDDEN //__attribute__((visibility("hidden")))
+#define XC_HIDDEN __attribute__((visibility("hidden")))
 
 #ifdef _XC_INTN
 #ifndef XCSELECT_VER
-#define XCSELECT_VER "2384"
+#define XCSELECT_VER "2397"
+#endif
+#ifndef ENABLE_CONFIG
+#define ENABLE_CONFIG 0
+#endif
+#ifndef ENABLE_PLATFORM_EXTENSIONS
+#define ENABLE_PLATFORM_EXTENSIONS 1
 #endif
 #define BUNDLE_PREFIX "com.apple."
 
@@ -32,9 +38,6 @@
 #define CF_PATH "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
 #endif
 
-#ifndef _PATH_XCSELECT_CONF
-#define _PATH_XCSELECT_CONF "/etc/xcselect.conf"
-#endif
 #endif // _XC_INTN
 
 typedef struct xcselect_manpaths {
@@ -191,25 +194,35 @@ void xcselect_invoke_xcrun(const char *tool_name, int argc, char * __nullable ar
 #define PATH_SEPARATOR ":"
 #endif
 
+#if TARGET_OS_OSX
+#define XC_PLATFORM_OSX 1
+#define XC_PLATFORM_IOS 0
+#else
+#define XC_PLATFORM_OSX 0
+#define XC_PLATFORM_IOS 1
+#endif
+
 XC_HIDDEN void path_append(char *path_dest, size_t length, const char *path_to_join);
 XC_HIDDEN void path_join(char *path_dest, size_t length, const char *path_src, const char *path_extra);
 XC_HIDDEN bool path_exists(char *path);
 XC_HIDDEN bool path_contains_xcrun(const char *path);
 XC_HIDDEN bool path_is_dir(const char *path);
 XC_HIDDEN bool str_endswith(const char *str, const char *end);
+XC_HIDDEN long osversion_major(void);
 XC_HIDDEN bool get_developer_dir_from_symlink(const char *path, char *buffer, int buffer_size, bool *status);
 XC_HIDDEN void xcselect_manpaths_append(xcselect_manpaths* paths, const char* path);
 XC_HIDDEN size_t sdks_at_path(const char *sdkdir, char * __nullable * __nonnull path, size_t length);
-XC_HIDDEN void xcselect_invoke_xcrun_via_library(char *path_xcrun, char *tool_name, int argc, char * __nullable argv[], char *path_dev);
+XC_HIDDEN void xcselect_invoke_xcrun_via_library(char *path_xcrun, const char *tool_name, int argc, char * __nullable argv[], char *path_dev) __attribute__((noreturn));
 XC_HIDDEN void xcselect_invoke_xcrun_via_binary(char *path_xcrun, char * __nullable argv[], char *path_dev, bool was_environment);
 XC_HIDDEN void *lazyCFSymbol(const char *symbol);
 XC_HIDDEN bool is_path_xcrun_shim(const char *path);
 XC_HIDDEN char *str_tolower(const char *str);
+XC_HIDDEN bool xcselect_non_osx_normalize_developer_root(const char *path, char *buffer, size_t buffer_size);
+XC_HIDDEN bool xcselect_non_osx_default_developer_root(char *buffer, size_t buffer_size);
+XC_HIDDEN bool xcselect_non_osx_find_developer_root_for_path(const char *path, char *buffer, size_t buffer_size);
+XC_HIDDEN bool xcselect_non_osx_root_matches_path(const char *developer_dir, const char *path);
 
-XC_HIDDEN int64_t xcselect_config_get_int64(const char *value);
-XC_HIDDEN bool xcselect_config_get_bool(const char *value);
-XC_HIDDEN void xcselect_free_config();
-XC_HIDDEN char *xcselect_get_config_string(const char *key);
+#include <xcselect_config_internal.h>
 #endif // _XC_INTN
 
 __END_DECLS

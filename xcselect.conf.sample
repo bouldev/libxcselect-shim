@@ -1,23 +1,93 @@
 # xcselect.conf
+#
+# Base defaults live here. Additional package- or user-managed overrides can be
+# placed in /etc/xcselect.d/*.conf. Files in xcselect.d are loaded in lexical
+# order after this file, and later values override earlier ones for the same
+# section/key pair.
 
-## xcselect_bundle_is_developer_tool
+[global]
+# developer_root = /var/jb
+# default_profile = default
+# default_sdk = iphoneos
+# default_toolchain = default
+# sdk_search_path = /usr/share/SDKs
+# sdk_search_path = /var/jb/usr/share/SDKs
+# tool_search_path = /usr/local/bin
+# toolshim_dir = /usr/share/xcselect/toolshim.d
+# toolshim_dir = /usr/local/share/xcselect/toolshim.d
+# ios_allow_direct_install = false
+# manpath = /usr/share/man
+# makefiles_dir = /usr/share/Makefiles
 
-### developer_tool_bundle_ids:
-###   Bundle IDs in this config will be recognized as valid
-###   Seperate multiple IDs using `;'
+[compat]
+# developer_tool_bundle_ids = com.torrekie.xcselect;some.of.other.bundle
+# allow_any_bundles = false
+# developer_dir_always_match = false
 
-# developer_tool_bundle_ids=com.torrekie.xcselect;some.of.other.bundle
+# The current runtime still consumes a small compatibility subset of keys.
+# These keys are intended for platform-extension and non-OSX behavior; they do
+# not redefine the macOS replica path guarded by TARGET_OS_OSX.
+#
+# Currently consumed keys:
+#   [global] developer_root
+#   [global] default_sdk
+#   [global] default_toolchain
+#   [global] sdk_search_path
+#   [global] tool_search_path
+#   [global] toolshim_dir
+#   [global] ios_allow_direct_install
+#   [global] manpath
+#   [global] makefiles_dir
+#   [compat] allow_any_bundles
+#   [compat] developer_dir_always_match
+#   [compat] developer_tool_bundle_ids
+#   [profile "default"] sdk
+#   [profile "default"] toolchain
+#   [profile "default"] sdk_search_path
+#   [profile "default"] tool_search_path
+#   [profile "default"] manpath
+#   [rule "<name>"] match.profile
+#   [sdk "<name>"] path
+#   [sdk "<name>"] alias
+#   [sdk "<name>"] force_path
+#   [toolchain "<name>"] tool.<name>
+#   [toolchain "<name>"] sdk_search_path
+#   [toolchain "<name>"] tool_search_path
+#   [toolchain "<name>"] manpath
+#   [toolchain "<name>"] append_arg.<tool>
+#   [toolchain "<name>"] append_arg.<tool>[<sdk>]
+#   [rule "<name>"] match.toolchain
+#   [rule "<name>"] match.sdk
+#   [rule "<name>"] match.tool
+#   [rule "<name>"] apply.exec
+#   [rule "<name>"] apply.prepend_arg
+#   [rule "<name>"] apply.append_arg
+#   [rule "<name>"] apply.remove_arg
+#   [rule "<name>"] apply.env.NAME
+#
+# Future config expansion is expected to grow beyond the current subset.
 
-### allow_any_bundles:
-###   Allow any bundleid to pass the check
-###   Setting to 1 will ignore developer_tool_bundle_ids
+[sdk "iphoneos"]
+# path = /var/jb
+# alias = iphoneos.internal
+# force_path = true
 
-# allow_any_bundles=1
+[toolchain "llvm-21"]
+# tool.cc = /usr/bin/clang
+# tool.cxx = /usr/bin/clang++
+# tool_search_path = /opt/llvm-21/bin
+# manpath = /opt/llvm-21/share/man
+# append_arg.cc = -target
+# append_arg.cc = arm64-apple-ios
 
-
-## xcselect_developer_dir_matches_path
-
-### developer_dir_always_match
-###   Allow any paths to be recognized as match by this function
-
-# developer_dir_always_match=1
+[rule "ios cc target"]
+# match.profile = default
+# match.toolchain = llvm-21
+# match.sdk = iphoneos*
+# match.tool = cc
+# apply.append_arg = -target
+# apply.append_arg = arm64-apple-ios
+# apply.prepend_arg = -isysroot
+# apply.prepend_arg = /var/jb
+# apply.remove_arg = -target
+# apply.env.CUSTOM_SDK = iphoneos

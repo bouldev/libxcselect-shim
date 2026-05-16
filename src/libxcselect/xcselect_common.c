@@ -3,7 +3,16 @@
 #include <stdint.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/sysctl.h>
 #include <dispatch/dispatch.h>
+
+#ifdef __has_include
+#if __has_include(<os/assumes.h>)
+#include <os/assumes.h>
+#else
+extern void _os_assumes_log(uint64_t code);
+#endif
+#endif
 
 XC_HIDDEN
 void path_append(char *path_dest, size_t length, const char *path_to_join)
@@ -63,6 +72,29 @@ bool str_endswith(const char *str, const char *end)
 		return false;
 	}
 	return true;
+}
+
+XC_HIDDEN
+long osversion_major(void)
+{
+	static struct {
+		dispatch_once_t onceToken;
+		long version;
+	} state;
+
+	if (state.onceToken != -1) {
+		dispatch_once(&state.onceToken, ^{
+			char host_ver[32] = {0};
+			size_t size = sizeof(host_ver);
+			if (sysctlbyname("kern.osproductversion", host_ver, &size, NULL, 0) == -1) {
+				_os_assumes_log((uint64_t)errno);
+				state.version = 0;
+			} else {
+				state.version = strtol(host_ver, NULL, 10);
+			}
+		});
+	}
+	return state.version;
 }
 
 XC_HIDDEN
@@ -145,36 +177,35 @@ size_t sdks_at_path(const char *sdkdir, char * __nullable * __nonnull path, size
 }
 
 XC_HIDDEN
-void xcselect_invoke_xcrun_via_library(char *path_xcrun, char *tool_name, int argc, char *argv[], char *path_dev)
+void xcselect_invoke_xcrun_via_library(char *path_xcrun, const char *tool_name, int argc, char *argv[], char *path_dev)
 {
 	extern char **_NSGetProgname(void);
 	void *open_xcrun = dlopen(path_xcrun, RTLD_LOCAL | RTLD_LAZY);
 	if (!open_xcrun) {
 		fprintf(stderr, "xcrun: error: unable to load libxcrun (%s).\n", dlerror());
 	} else {
-		int (*xcrun_main)(char *tool_name, int argc, char *argv[], char *devidr);
-		void (*xcrun_set_unknown_utility_handler)(const void *block_invoke);
-		char **progname = _NSGetProgname();
+		int (*xcrun_main)(const char *tool_name, int argc, char *argv[], char *devidr);
+		void (*xcrun_set_unknown_utility_handler)(int (^)(const char *));
 		xcrun_main = dlsym(open_xcrun, "xcrun_main");
-		xcrun_set_unknown_utility_handler = dlsym(open_xcrun, "xcrun_set_unknown_utility_handler");
-		if (strcmp(*progname, "xcrun") != 0 && xcrun_set_unknown_utility_handler != NULL) {
-			int block_return;
-			xcrun_set_unknown_utility_handler(^(int block_return) {
-				block_return = xcselect_trigger_install_request(tool_name);
-				if (block_return == 0) {
-					fprintf(stderr, "xcode-select: Failed to locate \'%s\', and no install could be requested (perhaps no UI is present). Please install manually from \'developer.apple.com\'.\n", tool_name);
-				} else {
-					fprintf(stderr, "xcode-select: Failed to locate \'%s\', requesting installation of command line developer tools.\n", tool_name);
+		if (xcrun_main != NULL) {
+			if (strcmp(*_NSGetProgname(), "xcrun") != 0) {
+				xcrun_set_unknown_utility_handler = dlsym(open_xcrun, "xcrun_set_unknown_utility_handler");
+				if (xcrun_set_unknown_utility_handler != NULL) {
+					xcrun_set_unknown_utility_handler(^(const char *missing_tool_name) {
+						if (xcselect_trigger_install_request(missing_tool_name) != 0) {
+							return fprintf(stderr, "xcode-select: Failed to locate \'%s\', requesting installation of command line developer tools.\n", missing_tool_name);
+						}
+						return fprintf(stderr, "xcode-select: Failed to locate \'%s\', and no install could be requested (perhaps no UI is present). Please install manually from \'developer.apple.com\'.\n", missing_tool_name);
+					});
 				}
-				return block_return;
-			});
-		}
-		if (xcrun_main(tool_name, argc, argv, path_dev) != 0) {
+			}
+			xcrun_main(tool_name, argc, argv, path_dev);
 			fwrite("xcrun: error: unexpected exit from xcrun_main", 0x2d, 1, stderr);
-			exit(1);
+		} else {
+			fprintf(stderr, "xcrun: error: unable to resolve xcrun_main (%s).\n", dlerror());
 		}
-		fprintf(stderr, "xcrun: error: unable to resolve xcrun_main (%s).\n", dlerror());
 	}
+	exit(1);
 }
 
 XC_HIDDEN
@@ -182,22 +213,17 @@ void xcselect_invoke_xcrun_via_binary(char *path_xcrun, char *argv[], char *path
 {
 	execv(path_xcrun, argv);
 	if (errno == ENOENT) { // path_xcrun not exist
-		char *dev_dir_type, *dev_dir_error;
-		struct stat st;
-		int path_dev_stat = stat(path_dev, &st);
-		if ((path_dev_stat == 0) && ((st.st_mode & S_IFMT) == S_IFDIR)) { // devdir exists
-			dev_dir_type = "active developer";
-			if (was_environment) {
-				dev_dir_type = "DEVELOPER_DIR";
-			}
-			fprintf(stderr, "xcrun: error: invalid %s path (%s), missing xcrun at: %s\n", dev_dir_type, path_dev, path_xcrun);
-		} else { // devdir invalid
-			if (path_dev_stat == 0) {
-				dev_dir_error = "is invalid";
-			} else {
-				dev_dir_error = "does not exist";
-			}
-			fprintf(stderr, "xcrun: error: active developer path (\"%s\") %s\nUse `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools, or use `xcode-select --install` to install the standalone command line developer tools.\nSee `man xcode-select` for more details.\n", path_dev, dev_dir_error);
+		if (path_is_dir(path_dev)) {
+			fprintf(stderr, "xcrun: error: invalid %s path (%s), missing xcrun at: %s\n",
+				was_environment ? "DEVELOPER_DIR" : "active developer",
+				path_dev,
+				path_xcrun);
+		} else if (was_environment) {
+			fprintf(stderr, "xcrun: error: missing DEVELOPER_DIR path: %s\n", path_dev);
+		} else {
+			fprintf(stderr, "xcrun: error: active developer path (\"%s\") %s\nUse `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools, or use `xcode-select --install` to install the standalone command line developer tools.\nSee `man xcode-select` for more details.\n",
+				path_dev,
+				errno == ENOENT ? "does not exist" : "is invalid");
 		}
 	} else { // path_xcrun exists but not executable
 		fprintf(stderr, "xcrun: error: unable to exec Xcode native xcrun (%s).\n", strerror(errno));

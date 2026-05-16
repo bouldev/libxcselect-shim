@@ -13,38 +13,48 @@ static char *developer_tool_bundle_ids[] = {
 
 static bool _xcselect_bundle_is_developer_tool(const char *bundle_id)
 {
-	int size = 0;
-	int n = 1;
-	char *buf = NULL;
-	char **bundles;
-	char *config = xcselect_get_config_string("developer_tool_bundle_ids");
-	if (config) {
-		for (char *sep = config; *sep; sep++) {
-			if (*sep == *BUNDLE_SEPARATOR) n++;
-		}
-		bundles = malloc(sizeof(void *) * n);
+#if ENABLE_CONFIG && !TARGET_OS_OSX
+	char *allow_any_bundles;
+	char *bundle_ids;
+	char *bundle_ids_copy;
+	char *token;
 
-		char *p = strtok_r(config, BUNDLE_SEPARATOR, &buf);
-		while (p != NULL) {
-			bundles[size] = p;
-			size++;
-			p = strtok_r(NULL, BUNDLE_SEPARATOR, &buf);
-		}
-
-		for (int i = 0; i < size; ++i) {
-			if (strcmp(bundles[i], bundle_id) == 0) return true;
-		}
-
-		free(bundles);
+	allow_any_bundles = xcselect_get_config_string("compat:allow_any_bundles");
+	if (!allow_any_bundles) {
+		allow_any_bundles = xcselect_get_config_string("allow_any_bundles");
 	}
-	//printf("%s", developer_tool_bundle_ids[1]);
+	if (allow_any_bundles && xcselect_config_get_bool(allow_any_bundles)) {
+		return true;
+	}
+#endif
+	if (bundle_id == NULL) {
+		return false;
+	}
+	const char *suffix = NULL;
 	if ((strlen(bundle_id) >= 10) && strncmp((const char*)bundle_id, (const char*)BUNDLE_PREFIX, 10) == 0) {
-		char matchString[128];
-		sprintf(matchString, BUNDLE_PREFIX);
-		char *matchChild = matchString + 10;
+		suffix = bundle_id + 10;
+	}
+#if ENABLE_CONFIG && !TARGET_OS_OSX
+	bundle_ids = xcselect_get_config_string("compat:developer_tool_bundle_ids");
+	if (!bundle_ids) {
+		bundle_ids = xcselect_get_config_string("developer_tool_bundle_ids");
+	}
+	if (bundle_ids && *bundle_ids) {
+		bundle_ids_copy = strdup(bundle_ids);
+		token = strtok(bundle_ids_copy, BUNDLE_SEPARATOR);
+		while (token) {
+			if (!strcmp(bundle_id, token) || (suffix && !strcmp(suffix, token))) {
+				free(bundle_ids_copy);
+				return true;
+			}
+			token = strtok(NULL, BUNDLE_SEPARATOR);
+		}
+		free(bundle_ids_copy);
+	}
+#endif
+	if (suffix) {
 		for(int i = 0; i < 8; i++) {
-			strcpy(matchChild, developer_tool_bundle_ids[i]);
-			if(strcmp(matchString,bundle_id) == 0) {
+			if(strcmp(suffix, developer_tool_bundle_ids[i]) == 0) {
 				return true;
 			}
 		}
@@ -55,6 +65,5 @@ static bool _xcselect_bundle_is_developer_tool(const char *bundle_id)
 XC_EXPORT
 bool xcselect_bundle_is_developer_tool(char *bundle_id)
 {
-	if (xcselect_config_get_bool(xcselect_get_config_string("allow_any_bundles"))) return true;
 	return _xcselect_bundle_is_developer_tool(bundle_id);
 }

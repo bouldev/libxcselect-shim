@@ -1,0 +1,68 @@
+{
+  "prompt.title" = {
+    "en" = "The \"%s\" command requires the \"%s\" package. Would you like to install now?";
+  };
+  "prompt.subtitle" = {
+    "en" = "By installing, command will be run:\n%s";
+  };
+  "prompt.install_options.title" = {
+    "en" = "The \"%s\" command requires the \"%s\" package.";
+  };
+  "prompt.install_options.subtitle" = {
+    "en" = "Choose how you would like to continue.\nCommand:\n%s";
+  };
+  "prompt.xcode_only.title" = {
+    "en" = "The \"%s\" command requires Xcode.";
+  };
+  "prompt.xcode_only.subtitle" = {
+    "en" = "This tool is provided by Xcode and is not available from Command Line Tools on this platform.";
+  };
+  "prompt.unavailable_tool.title" = {
+    "en" = "The \"%s\" command is not available on this platform.";
+  };
+  "prompt.unavailable_tool.subtitle" = {
+    "en" = "No package is known to provide this Command Line Tools command.";
+  };
+  "prompt.unknown_tool.title" = {
+    "en" = "The \"%s\" command is not a known developer tool.";
+  };
+  "prompt.unknown_tool.subtitle" = {
+    "en" = "No package is known to provide this command. Check the tool name, or install the required package manually.";
+  };
+  "prompt.root_auth.title" = {
+    "en" = "Authentication is required to continue.";
+  };
+  "prompt.root_auth.subtitle" = {
+    "en" = "Please authenticate as root to install the \"%s\" package.";
+  };
+  "prompt.root_auth.prompt" = {
+    "en" = "Password for root: ";
+  };
+  "prompt.root_auth.failed" = {
+    "en" = "Authentication failed.";
+  };
+  "prompt.root_auth.unavailable" = {
+    "en" = "Authentication is not available in this session.";
+  };
+  "prompt.localauth.reason" = {
+    "en" = "Authenticate to install command line tools";
+  };
+  "button.cancel" = {
+    "en" = "Cancel";
+  };
+  "button.install_now" = {
+    "en" = "Install Now";
+  };
+  "button.open_package_manager" = {
+    "en" = "Open in Package Manager";
+  };
+  "button.copy_command" = {
+    "en" = "Copy Command";
+  };
+  "button.more_options" = {
+    "en" = "More Options";
+  };
+  "button.go_back" = {
+    "en" = "Go Back";
+  };
+}

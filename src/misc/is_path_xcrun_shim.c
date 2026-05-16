@@ -1,7 +1,6 @@
 #include <xcselect.h>
 #include <mach-o/fat.h>
 #include <mach-o/loader.h>
-#include <dispatch/dispatch.h>
 #include <sys/_endian.h>
 
 XC_HIDDEN
