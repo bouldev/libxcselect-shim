@@ -1,0 +1,381 @@
+.Dd May 19, 2026
+.Dt XCSELECT.CONF 5
+.Os
+.Sh NAME
+.Nm xcselect.conf
+.Nd configuration for xcselect and xcrun platform extensions
+.Sh DESCRIPTION
+.Nm
+controls the non-macOS and compatibility extension behavior in this
+implementation of
+.Xr xcrun 1
+and
+.Nm libxcselect .
+It does not replace the macOS system
+.Xr xcode-select 1
+state.
+.Pp
+The configuration is optional.
+When it is enabled at build time, the loader reads a base file, system
+drop-ins, a user file, and user drop-ins.
+Later files override earlier files for single-value keys.
+Keys documented as repeated keep all values in load order.
+.Sh FILES
+.Bl -tag -width "~/.config/xcselect.d/*.conf"
+.It Pa /etc/xcselect.conf
+Base system configuration.
+.It Pa /etc/xcselect.d/*.conf
+System drop-ins loaded after the base file, in lexical filename order.
+.It Pa ~/.config/xcselect.conf
+Per-user configuration.
+.It Pa ~/.config/xcselect.d/*.conf
+Per-user drop-ins loaded last, in lexical filename order.
+.It Pa /usr/share/xcselect/toolshim.d/*.conf
+Default package-managed tool-shim registry directory.
+.It Pa /usr/local/share/xcselect/toolshim.d/*.conf
+Default local tool-shim registry directory.
+.El
+.Sh SYNTAX
+The main configuration files use INI syntax.
+Section names may include quoted names:
+.Bd -literal -offset indent
+[global]
+default_sdk = iphoneos
+
+[sdk "iphoneos"]
+path = /var/jb
+alias = iphoneos.internal
+
+[toolchain "llvm-21"]
+tool.cc = /usr/bin/clang
+.Ed
+.Pp
+Boolean values accept the normal forms used by the configuration backend, such
+as
+.Dq true
+and
+.Dq false .
+.Pp
+Most keys are single-value keys.
+The last loaded value wins.
+The following keys are repeated:
+.Bl -bullet
+.It
+.Ic global.toolshim_dir
+.It
+.Ic sdk.*.alias
+.It
+.Ic profile.*.manpath ,
+.Ic profile.*.sdk_search_path ,
+and
+.Ic profile.*.tool_search_path
+.It
+.Ic toolchain.*.manpath ,
+.Ic toolchain.*.sdk_search_path ,
+.Ic toolchain.*.tool_search_path ,
+.Ic toolchain.*.append_arg.tool ,
+and
+.Ic toolchain.*.append_arg.tool[sdk]
+.It
+.Ic rule.*.apply.prepend_arg ,
+.Ic rule.*.apply.append_arg ,
+and
+.Ic rule.*.apply.remove_arg
+.El
+.Sh GLOBAL SECTION
+.Bl -tag -width "developer_tool_bundle_ids"
+.It Ic developer_root
+Selects the developer root used by platform-extension lookup.
+The path is normalized to a root containing
+.Pa usr .
+If unset, the runtime uses its built-in platform fallback roots.
+.It Ic default_profile
+Selects the default profile.
+If unset, the profile name
+.Dq default
+is used.
+.It Ic default_sdk
+Selects the SDK name used when no SDK was explicitly requested.
+.It Ic default_toolchain
+Selects the toolchain used when no toolchain was explicitly requested by the
+environment or profile.
+.It Ic sdk_search_path
+Adds an SDK search root.
+This key is repeated.
+.It Ic tool_search_path
+Adds a tool lookup search root.
+This key is repeated.
+.It Ic toolshim_dir
+Adds a
+.Pa toolshim.d
+registry directory.
+This key is repeated.
+When at least one value is configured, the built-in registry directories are
+not used unless they are listed explicitly.
+.It Ic ios_allow_direct_install
+Allows install-on-demand to expose direct installation actions where the
+frontend and policy support them.
+When unset or false, prompts remain suggestion-first.
+.It Ic manpath
+Adds a global manpath entry used by
+.Nm xcrun
+.Fl -show-manpaths
+and by runtime manpath assembly.
+.It Ic makefiles_dir
+Sets the makefiles search root used by the non-macOS
+.Nm libxcrun
+cache setup.
+.El
+.Sh COMPAT SECTION
+.Bl -tag -width "developer_tool_bundle_ids"
+.It Ic developer_tool_bundle_ids
+A semicolon-separated list of full bundle identifiers accepted as developer
+tools in addition to the built-in Apple bundle list.
+.It Ic allow_any_bundles
+If true, accepts any bundle identifier as a developer tool.
+This is a compatibility escape hatch.
+.It Ic developer_dir_always_match
+If true, relaxes developer-directory path matching in the compatibility helper.
+.El
+.Sh PROFILE SECTIONS
+A profile groups default selection state and extra search paths:
+.Bd -literal -offset indent
+[profile "default"]
+sdk = iphoneos
+toolchain = llvm-21
+sdk_search_path = /var/jb/usr/share/SDKs
+tool_search_path = /var/jb/usr/bin
+manpath = /var/jb/usr/share/man
+.Ed
+.Pp
+Supported keys are:
+.Bl -tag -width "tool_search_path"
+.It Ic sdk
+Default SDK name for the profile.
+.It Ic toolchain
+Default toolchain name for the profile.
+.It Ic sdk_search_path
+Repeated profile-specific SDK search path.
+.It Ic tool_search_path
+Repeated profile-specific tool search path.
+.It Ic manpath
+Repeated profile-specific manpath.
+.El
+.Sh SDK SECTIONS
+SDK sections define named SDK roots and aliases:
+.Bd -literal -offset indent
+[sdk "iphoneos"]
+path = /var/jb
+alias = iphoneos.internal
+force_path = true
+.Ed
+.Pp
+Supported keys are:
+.Bl -tag -width "force_path"
+.It Ic path
+Absolute SDK root path.
+.It Ic alias
+Repeated alias for this SDK.
+.It Ic force_path
+If true, an alias match may use this configured path directly instead of
+continuing ordinary discovery.
+.El
+.Sh TOOLCHAIN SECTIONS
+Toolchain sections add tool lookup paths, manpaths, fixed tool paths, and
+default arguments:
+.Bd -literal -offset indent
+[toolchain "llvm-21"]
+tool.cc = /usr/bin/clang
+tool.cxx = /usr/bin/clang++
+tool_search_path = /opt/llvm-21/bin
+manpath = /opt/llvm-21/share/man
+append_arg.cc = -target
+append_arg.cc = arm64-apple-ios
+.Ed
+.Pp
+Supported keys are:
+.Bl -tag -width "append_arg.tool[sdk]"
+.It Ic tool.name
+Absolute path override for a named tool.
+The SDK-qualified form
+.Ic tool.name[sdk]
+is also supported.
+.It Ic sdk_search_path
+Repeated SDK search root for this toolchain.
+.It Ic tool_search_path
+Repeated tool search root for this toolchain.
+.It Ic manpath
+Repeated manpath for this toolchain.
+.It Ic append_arg.tool
+Repeated argument appended when running the named tool.
+The SDK-qualified form
+.Ic append_arg.tool[sdk]
+is also supported.
+.El
+.Sh RULE SECTIONS
+Rules match the current execution context and apply runtime rewrites.
+Matching keys are:
+.Bl -bullet
+.It
+.Ic match.profile
+.It
+.Ic match.toolchain
+.It
+.Ic match.sdk
+.It
+.Ic match.tool
+.El
+.Pp
+Apply keys are:
+.Bl -bullet
+.It
+.Ic apply.exec
+.It
+.Ic apply.prepend_arg
+.It
+.Ic apply.append_arg
+.It
+.Ic apply.remove_arg
+.It
+.Ic apply.env.NAME
+.El
+.Pp
+For each apply field, the runtime selects the best matching rule.
+More populated match sets are preferred, and exact matches score higher than
+wildcard matches.
+.Bd -literal -offset indent
+[rule "ios cc target"]
+match.profile = default
+match.toolchain = llvm-21
+match.sdk = iphoneos*
+match.tool = cc
+apply.append_arg = -target
+apply.append_arg = arm64-apple-ios
+apply.prepend_arg = -isysroot
+apply.prepend_arg = /var/jb
+apply.env.CUSTOM_SDK = iphoneos
+.Ed
+.Sh TOOLSHIM REGISTRY
+The
+.Pa toolshim.d
+registry is separate from the main configuration files, but it is part of the
+same effective configuration.
+It is intended to be package-managed, so entries do not need to repeat package
+metadata for every shim.
+.Pp
+Registry directories come from repeated
+.Ic global.toolshim_dir .
+If that key is unset, the default directories are:
+.Bl -bullet
+.It
+.Pa /usr/share/xcselect/toolshim.d
+.It
+.Pa /usr/local/share/xcselect/toolshim.d
+.El
+.Pp
+Only
+.Pa *.conf
+files are loaded.
+Files are loaded in lexical order within each directory.
+Later files can replace earlier membership or override data.
+.Ss Provider Sections
+.Bd -literal -offset indent
+[provider "build-essential"]
+kind = package
+package = build-essential
+member = c89
+member = c99
+member = gcc
+member = g++
+.Ed
+.Pp
+Supported provider keys are:
+.Bl -tag -width "clt-unavailable"
+.It Ic kind
+One of
+.Ic package ,
+.Ic xcode-only ,
+.Ic clt-unavailable ,
+or
+.Ic mask .
+.It Ic package
+APT package name used when
+.Ic kind
+is
+.Ic package .
+.It Ic member
+Repeated tool name belonging to this provider.
+.El
+.Ss Shim Sections
+.Bd -literal -offset indent
+[shim "c89"]
+exec = clang
+append_arg = -std=iso9899:1990
+.Ed
+.Pp
+Supported shim keys are:
+.Bl -tag -width "remove_arg"
+.It Ic kind
+Set to
+.Ic mask
+to hide that shim override.
+.It Ic exec
+Backend tool name used when the original tool name is not directly found.
+.It Ic prepend_arg
+Repeated argument inserted before the original argument list.
+.It Ic append_arg
+Repeated argument added after the original argument list.
+.It Ic remove_arg
+Repeated argument removed from the original argument list.
+.El
+.Sh CACHE
+Configuration changes affect the non-macOS
+.Nm libxcrun
+cache.
+The cache signature includes the loaded main config files, drop-in files, user
+config files, and
+.Pa toolshim.d
+files.
+Use
+.Nm xcrun
+.Fl -kill-cache
+to remove the cache immediately, or
+.Nm xcrun
+.Fl -no-cache
+to bypass it for one invocation.
+.Sh EXAMPLES
+Select a default SDK and toolchain:
+.Bd -literal -offset indent
+[global]
+default_sdk = iphoneos
+default_toolchain = llvm-21
+
+[profile "default"]
+sdk = iphoneos
+toolchain = llvm-21
+.Ed
+.Pp
+Add locally packaged shim metadata:
+.Bd -literal -offset indent
+[global]
+toolshim_dir = /usr/share/xcselect/toolshim.d
+toolshim_dir = /usr/local/share/xcselect/toolshim.d
+.Ed
+.Pp
+Map a compatibility compiler name to a packaged compiler:
+.Bd -literal -offset indent
+[provider "clang"]
+kind = package
+package = clang
+member = llvm-gcc
+member = llvm-g++
+
+[shim "llvm-gcc"]
+exec = clang
+
+[shim "llvm-g++"]
+exec = clang++
+.Ed
+.Sh SEE ALSO
+.Xr xcode-select 1 ,
+.Xr xcrun 1

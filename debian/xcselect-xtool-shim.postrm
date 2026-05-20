@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+	purge)
+		rm -f /var/lib/libxcselect-shim/xcselect-xtool-shim.links*
+		rm -f /var/jb/var/lib/libxcselect-shim/xcselect-xtool-shim.links*
+		rmdir /var/lib/libxcselect-shim 2>/dev/null || true
+		rmdir /var/jb/var/lib/libxcselect-shim 2>/dev/null || true
+		if [ -e /var/jb/usr/share/debconf/confmodule ]; then
+			. /var/jb/usr/share/debconf/confmodule
+			db_purge
+		elif [ -e /usr/share/debconf/confmodule ]; then
+			. /usr/share/debconf/confmodule
+			db_purge
+		fi
+		;;
+esac
+
+#DEBHELPER#
+
+exit 0

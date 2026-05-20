@@ -1,0 +1,111 @@
+Source: libxcselect-shim
+Section: Development
+Priority: optional
+Maintainer: Torrekie <me@torrekie.dev>
+Build-Depends:
+ debhelper-compat (= 13),
+ clang,
+ libiniparser-dev,
+ po-debconf,
+ ldid [darwin-any],
+ libiosexec-dev [darwin-any]
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Tag: purpose::console, role::developer
+Homepage: https://github.com/torrekie/libxcselect-shim
+
+Package: libxcselect0
+Name: libxcselect
+Architecture: any
+Section: Development
+Depends:
+ libiniparser4,
+ ${shlibs:Depends},
+ ${misc:Depends}
+Tag: purpose::library, role::developer
+Description: Xcode developer directory selection library
+ libxcselect provides the developer directory and install request entry points
+ used by xcrun-style tools. This package contains the runtime library and the
+ shared configuration data used by the shim packages.
+
+Package: libxcselect-dev
+Name: libxcselect (development files)
+Architecture: any
+Section: Development
+Depends:
+ libxcselect0 (= ${binary:Version}),
+ ${shlibs:Depends},
+ ${misc:Depends}
+Tag: purpose::library, role::developer
+Description: development files for libxcselect
+ This package contains the headers needed to build software against
+ libxcselect.
+
+Package: libxcrun0
+Name: libxcrun
+Architecture: any
+Section: Development
+Depends:
+ libxcselect0 (= ${binary:Version}),
+ ${shlibs:Depends},
+ ${misc:Depends}
+Tag: purpose::library, role::developer
+Description: xcrun tool resolution runtime library
+ libxcrun provides the runtime support used to locate SDKs, developer tools,
+ and manpaths for xcrun-compatible command line tools.
+
+Package: libxcrun-dev
+Name: libxcrun (development files)
+Architecture: any
+Section: Development
+Depends:
+ libxcrun0 (= ${binary:Version}),
+ ${shlibs:Depends},
+ ${misc:Depends}
+Tag: purpose::library, role::developer
+Description: development files for libxcrun
+ This package contains the public header for software that links against
+ libxcrun.
+
+Package: xcrun
+Name: xcrun
+Architecture: any
+Depends:
+ libxcselect0 (= ${binary:Version}),
+ libxcrun0 (= ${binary:Version}),
+ libiniparser4,
+ ${shlibs:Depends},
+ ${misc:Depends}
+Description: xcrun command line tool
+ xcrun resolves developer tools and SDK paths through libxcselect and libxcrun.
+ The command is installed as /usr/bin/xcrun and acts as the command dispatcher
+ used by the compatibility shim packages.
+
+Package: xcselect-tool-shim
+Name: Command Line Tools Shims
+Architecture: any
+Depends:
+ debconf | debconf-2.0,
+ xcrun (= ${binary:Version}),
+ libxcselect0 (= ${binary:Version}),
+ ${shlibs:Depends},
+ ${misc:Depends}
+Description: Command Line Tools compatibility shims
+ This package provides the tool-shim runtime and Command Line Tools compatible
+ shim names. The visible shims are installed under the libxcselect-shim private
+ bin directory and may optionally be shadowed into /usr/bin when no command
+ already exists.
+
+Package: xcselect-xtool-shim
+Name: Xcode Tools Shims
+Architecture: any
+Depends:
+ debconf | debconf-2.0,
+ xcrun (= ${binary:Version}),
+ libxcselect0 (= ${binary:Version}),
+ ${shlibs:Depends},
+ ${misc:Depends}
+Description: Xcode-only developer tool compatibility shims
+ This package provides the xtool-shim runtime and Xcode-only shim names. The
+ visible shims are installed under the libxcselect-shim private bin directory
+ and may optionally be shadowed into /usr/bin when no command already exists.

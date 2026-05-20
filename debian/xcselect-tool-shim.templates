@@ -1,0 +1,7 @@
+Template: xcselect-tool-shim/shadow-usr-bin
+Type: boolean
+Default: true
+_Description: Create Command Line Tools shim links in /usr/bin?
+ The tool shims are installed under the libxcselect-shim private bin directory.
+ This package can also create /usr/bin links for missing tool names only.
+ Existing commands are left untouched.

@@ -1,9 +1,11 @@
-#include <xcselect.h>
+#include <string.h>
+#include <strings.h>
+#include <stdlib.h>
+#include "shim_marker.h"
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wmain-return-type"
 
-// It is weird I know, but this has to be like that, same for other shims
 void main(int argc, char *argv[])
 {
 	const char *progname = getprogname();

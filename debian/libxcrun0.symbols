@@ -1,0 +1,7 @@
+libxcrun.dylib libxcrun0 #MINVER#
+* Build-Depends-Package: libxcrun-dev
+ _xcrun_get_version@Base 2397+67
+ _xcrun_iter_manpaths@Base 2397+67
+ _xcrun_main@Base 2397+67
+ (optional)_xcrun_resolve_host_sdk_path@Base 2397+67
+ _xcrun_set_unknown_utility_handler@Base 2397+67

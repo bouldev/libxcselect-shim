@@ -1,0 +1,7 @@
+Template: xcselect-xtool-shim/shadow-usr-bin
+Type: boolean
+Default: true
+_Description: Create Xcode-only shim links in /usr/bin?
+ The Xcode-only shims are installed under the libxcselect-shim private bin
+ directory. This package can also create /usr/bin links for missing tool names
+ only. Existing commands are left untouched.

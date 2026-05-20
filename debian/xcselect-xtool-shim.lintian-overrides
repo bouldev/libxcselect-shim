@@ -1,0 +1,2 @@
+# The many command names are compatibility links to the package shim binary by design.
+package-contains-binary-or-object

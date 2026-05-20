@@ -1,0 +1,8 @@
+@ROOT_PATH@/usr/bin/xcrun
+@ROOT_PATH@/etc/paths.d/libxcselect-shim
+@ROOT_PATH@/etc/manpaths.d/libxcselect-shim
+@ROOT_PATH@/opt/libxcselect-shim/share/man/man1/xcrun.1
+@ROOT_PATH@/opt/libxcselect-shim/libexec/installondemand.bundle/installondemand
+@ROOT_PATH@/opt/libxcselect-shim/libexec/installondemand.bundle/Info.plist
+@ROOT_PATH@/opt/libxcselect-shim/libexec/installondemand.bundle/Localizable.loctable
+@ROOT_PATH@/Library/LaunchAgents/com.apple.dt.CommandLineTools.installondemand.plist

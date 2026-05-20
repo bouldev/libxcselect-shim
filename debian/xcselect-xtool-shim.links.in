@@ -1,0 +1,16 @@
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/actool
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/agvtool
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/desdp
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/genstrings
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/ibtool
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/ictool
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/instruments
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/iprofiler
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/opendiff
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/sdef
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/sdp
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/stapler
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/xcodebuild
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/xcscontrol
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/xcsdiagnose
+@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/xed

@@ -1,0 +1,3 @@
+# Darwin libraries use install names and unversioned .dylib filenames here.
+package-name-doesnt-match-sonames
+shared-library-lacks-version

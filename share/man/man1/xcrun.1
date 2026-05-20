@@ -1,0 +1,175 @@
+.Dd May 19, 2026
+.Dt XCRUN 1
+.Os
+.Sh NAME
+.Nm xcrun
+.Nd locate and run developer tools
+.Sh SYNOPSIS
+.Nm
+.Op Fl klnrVv
+.Op Fl -sdk Ar sdk
+.Op Fl -toolchain Ar name
+.Op Fl -find
+.Op Fl -run
+.Op Fl -show-sdk-path
+.Op Fl -show-sdk-version
+.Op Fl -show-sdk-build-version
+.Op Fl -show-sdk-platform-path
+.Op Fl -show-sdk-platform-version
+.Op Fl -show-cache-path
+.Op Fl -show-manpaths
+.Ar tool
+.Op Ar arguments ...
+.Sh DESCRIPTION
+.Nm
+finds a developer tool for the selected developer directory, SDK, and
+toolchain.
+With
+.Fl -run ,
+or when no query option is used, it executes the selected tool and passes the
+remaining arguments to it.
+With
+.Fl -find
+or one of the
+.Fl -show-*
+options, it prints the requested path or property instead.
+.Pp
+On macOS, the selected developer directory follows the system
+.Xr xcode-select 1
+state and the
+.Ev DEVELOPER_DIR
+override.
+On other supported Apple platforms, this implementation keeps the same command
+surface where practical and adds a configuration layer for SDK, toolchain,
+tool-shim, and package-suggestion behavior.
+See
+.Xr xcselect.conf 5 .
+.Sh OPTIONS
+.Bl -tag -width "-show-sdk-platform-version"
+.It Fl v , Fl -verbose
+Print additional lookup diagnostics.
+.It Fl n , Fl -no-cache
+Bypass the on-disk lookup cache for this invocation.
+.It Fl k , Fl -kill-cache
+Remove the lookup cache before continuing.
+.It Fl l , Fl -log
+Print the resolved command before running it.
+.It Fl f , Fl -find
+Print the resolved tool path and do not run it.
+.It Fl r , Fl -run
+Run the resolved tool.
+This is the default when no query option is supplied.
+.It Fl -sdk Ar sdk
+Select an SDK by name or alias.
+On configured non-macOS builds, SDK names and aliases can also come from
+.Xr xcselect.conf 5 .
+.It Fl -toolchain Ar name
+Select a toolchain by name.
+On configured non-macOS builds, toolchain names can also provide tool search
+paths, manpaths, and per-tool argument rules.
+.It Fl -show-sdk-path
+Print the selected SDK root.
+.It Fl -show-sdk-version
+Print the selected SDK version when available.
+.It Fl -show-sdk-build-version
+Print the selected SDK build version when available.
+.It Fl -show-sdk-platform-path
+Print the selected SDK platform path when available.
+.It Fl -show-sdk-platform-version
+Print the selected SDK platform version when available.
+.It Fl -show-cache-path
+Print the cache file used for resolved tool lookups.
+.It Fl -show-manpaths
+Print the manpage search paths assembled for the selected developer directory,
+SDK, profile, and toolchain.
+.It Fl V , Fl -version
+Print the implementation version.
+.El
+.Sh PLATFORM NOTES
+The macOS compatibility path is intended to behave like Apple's
+.Nm
+for the public command surface.
+The platform-extension path adds behavior for systems where Xcode and Command
+Line Tools are represented by packages rather than by Apple's installer:
+.Bl -bullet
+.It
+The developer root can be provided by configuration.
+If it is not configured, the runtime tries the platform default roots used by
+the build.
+.It
+Profiles can select default SDKs and toolchains.
+Toolchains can add search paths, manpaths, fixed tool paths, and appended
+arguments.
+.It
+Rules can match the current profile, toolchain, SDK, and tool name, then
+rewrite the executable, arguments, or environment.
+.It
+The
+.Pa toolshim.d
+registry describes known tool shims.
+It can map compatibility shims to another executable, describe the package
+that provides a missing tool, or mark a tool as Xcode-only or currently
+unavailable.
+.It
+When a known shim cannot be resolved, the install-on-demand path reports a
+package suggestion or an Apple-style unavailable-tool message.
+Direct package installation is not enabled unless policy allows it.
+.El
+.Sh ENVIRONMENT
+.Bl -tag -width "DEVELOPER_DIR"
+.It Ev DEVELOPER_DIR
+Overrides the selected developer directory.
+.It Ev SDKROOT
+Overrides or seeds SDK selection, depending on the active compatibility path.
+.It Ev TOOLCHAINS
+Selects one or more toolchains.
+.It Ev CPATH
+Additional include search paths used by some developer-tool invocations.
+.It Ev LIBRARY_PATH
+Additional library search paths used by some developer-tool invocations.
+.It Ev xcrun_db
+Directory in which the cache file is stored.
+The value must be an absolute path.
+.It Ev xcrun_find
+Forces find-only behavior when set to a true value.
+.It Ev xcrun_log
+Prints the command before execution when set to a true value.
+.It Ev xcrun_nocache
+Bypasses cache use when set to a true value.
+.It Ev xcrun_verbose
+Enables verbose diagnostics when set to a true value.
+.It Ev xcrun_debug_log
+Enables additional debug logging when built with the supporting diagnostics.
+.El
+.Sh FILES
+.Bl -tag -width "/usr/local/share/xcselect/toolshim.d/*.conf"
+.It Pa /etc/xcselect.conf
+Base configuration file.
+.It Pa /etc/xcselect.d/*.conf
+System drop-in configuration files.
+.It Pa ~/.config/xcselect.conf
+User configuration file.
+.It Pa ~/.config/xcselect.d/*.conf
+User drop-in configuration files.
+.It Pa /usr/share/xcselect/toolshim.d/*.conf
+Package-managed tool-shim registry files.
+.It Pa /usr/local/share/xcselect/toolshim.d/*.conf
+Local tool-shim registry files.
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+xcrun --find clang
+xcrun --sdk iphoneos --show-sdk-path
+xcrun --toolchain llvm-21 cc -c hello.c
+xcrun --show-manpaths
+.Ed
+.Sh DIAGNOSTICS
+If a tool cannot be found,
+.Nm
+prints an error and exits with a non-zero status.
+For known compatibility shims on configured non-macOS builds, the diagnostic
+may also name the package that should be installed or report that the requested
+tool is Xcode-only in this port.
+.Sh SEE ALSO
+.Xr xcode-select 1 ,
+.Xr xcselect.conf 5

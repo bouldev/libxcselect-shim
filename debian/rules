@@ -1,0 +1,84 @@
+#!/usr/bin/make -f
+
+BUILD_CC ?= cc
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH 2>/dev/null || echo unknown)
+
+ifeq ($(DEB_HOST_ARCH),iphoneos-arm64)
+ROOT_PREFIX := /var/jb
+ROOT_PATH := var/jb
+SDK := iphoneos
+else ifeq ($(DEB_HOST_ARCH),iphoneos-arm)
+ROOT_PREFIX :=
+ROOT_PATH :=
+SDK := iphoneos
+else
+ROOT_PREFIX :=
+ROOT_PATH :=
+SDK := macosx
+endif
+
+PREFIX := $(ROOT_PREFIX)/usr
+OPT_DIR := $(ROOT_PREFIX)/opt/libxcselect-shim
+ETC_DIR := $(ROOT_PREFIX)/etc
+LAUNCHAGENTS_DIR := $(ROOT_PREFIX)/Library/LaunchAgents
+INSTALLONDEMAND_BUNDLE_DIR := $(OPT_DIR)/libexec/installondemand.bundle
+INSTALLONDEMAND_EXEC_PATH := $(INSTALLONDEMAND_BUNDLE_DIR)/installondemand
+CONFIG_INCLUDE_DIR ?= $(ROOT_PREFIX)/usr/include
+CONFIG_LIB_DIR ?= $(ROOT_PREFIX)/usr/lib
+CONFIG_LINK_MODE ?= dynamic
+
+MAKE_COMMON = \
+	CC="$(BUILD_CC)" \
+	SDK=$(SDK) \
+	PREFIX=$(PREFIX) \
+	SYSCONFDIR=$(ETC_DIR) \
+	OPT_PREFIX=$(OPT_DIR) \
+	LAUNCHAGENTS_DIR=$(LAUNCHAGENTS_DIR) \
+	INSTALLONDEMAND_BUNDLE_DIR=$(INSTALLONDEMAND_BUNDLE_DIR) \
+	INSTALLONDEMAND_EXEC_PATH=$(INSTALLONDEMAND_EXEC_PATH) \
+	ENABLE_CONFIG=1 \
+	ENABLE_PLATFORM_EXTENSIONS=1 \
+	CONFIG_INCLUDE_DIR=$(CONFIG_INCLUDE_DIR) \
+	CONFIG_LIB_DIR=$(CONFIG_LIB_DIR) \
+	CONFIG_LINK_MODE=$(CONFIG_LINK_MODE)
+
+%:
+	dh $@
+
+override_dh_update_autotools_config:
+	for file in debian/*.install.in debian/*.links.in debian/*.dirs.in; do \
+		[ -e "$$file" ] || continue; \
+		out=$${file%.in}; \
+		sed "s#@ROOT_PATH@#$(ROOT_PATH)#g" "$$file" > "$$out"; \
+	done
+	dh_update_autotools_config
+
+override_dh_auto_build:
+	$(MAKE) libxcrun installondemand shim-bins $(MAKE_COMMON)
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/tmp INSTALL_SHIM_ALIASES=0 $(MAKE_COMMON)
+
+override_dh_auto_clean:
+	rm -f libxcselect.dylib libxcrun.dylib installondemand
+	rm -f debian/*.install debian/*.links debian/*.dirs
+	$(MAKE) -C src/misc/shim-bins clean
+
+override_dh_strip:
+	# no strip on them
+
+override_dh_makeshlibs:
+	dh_makeshlibs -plibxcselect0 -V'libxcselect0 (>= 2397+67)'
+	dh_makeshlibs -plibxcrun0 -V'libxcrun0 (>= 2397+67)'
+
+override_dh_shlibdeps:
+	dh_shlibdeps -plibxcselect0 -- --ignore-missing-info -xlibiosexec1
+	dh_shlibdeps -plibxcrun0 -- --ignore-missing-info -xlibiosexec1 -Sdebian/libxcselect0
+	dh_shlibdeps -pxcrun -- --ignore-missing-info -xlibiosexec1 -Sdebian/libxcselect0 -Sdebian/libxcrun0
+	dh_shlibdeps -plibxcselect-dev -- --ignore-missing-info -xlibiosexec1 || true
+	dh_shlibdeps -plibxcrun-dev -- --ignore-missing-info -xlibiosexec1 || true
+	dh_shlibdeps -pxcselect-tool-shim -- --ignore-missing-info -xlibiosexec1 -Sdebian/libxcselect0 || true
+	dh_shlibdeps -pxcselect-xtool-shim -- --ignore-missing-info -xlibiosexec1 -Sdebian/libxcselect0 || true
+
+override_dh_missing:
+	dh_missing --fail-missing

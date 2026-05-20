@@ -1,0 +1,76 @@
+#!/bin/sh
+set -e
+
+detect_root()
+{
+	if [ -d /var/jb/opt/libxcselect-shim ] || [ -d /var/jb/usr ]; then
+		printf '%s\n' /var/jb
+	elif [ -d /opt/libxcselect-shim ] || [ -d /usr ]; then
+		printf '%s\n' ''
+	else
+		printf '%s\n' ''
+	fi
+}
+
+state_dir_for_root()
+{
+	printf '%s\n' "$1/var/lib/libxcselect-shim"
+}
+
+is_initial_configuration()
+{
+	if [ "$1" = configure ] && [ -z "$2" ]; then
+		return 0
+	fi
+	if [ "$1" = reconfigure ] || [ "$DEBCONF_RECONFIGURE" ]; then
+		return 0
+	fi
+	return 1
+}
+
+case "$1" in
+	configure|reconfigure)
+		if [ -e /var/jb/usr/share/debconf/confmodule ]; then
+			. /var/jb/usr/share/debconf/confmodule
+		else
+			. /usr/share/debconf/confmodule
+		fi
+		if is_initial_configuration "$@"; then
+			db_get xcselect-tool-shim/shadow-usr-bin || RET=true
+			if [ "$RET" = true ]; then
+				root=$(detect_root)
+				list="$root/opt/libxcselect-shim/share/shim-bins/tool-shim.txt"
+				state_dir=$(state_dir_for_root "$root")
+				created_links="$state_dir/xcselect-tool-shim.links"
+				install -d "$root/usr/bin"
+				install -d "$state_dir"
+				: > "$created_links.new"
+				if [ -r "$created_links" ]; then
+					cat "$created_links" >> "$created_links.new"
+				fi
+				if [ -r "$list" ]; then
+					while IFS= read -r shim; do
+						[ -n "$shim" ] || continue
+						src="$root/opt/libxcselect-shim/bin/$shim"
+						dst="$root/usr/bin/$shim"
+						if [ -e "$src" ] && [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
+							ln -s "$src" "$dst"
+							printf '%s\n' "$dst" >> "$created_links.new"
+						fi
+					done < "$list"
+				fi
+				if [ -s "$created_links.new" ]; then
+					sort -u "$created_links.new" > "$created_links.new.sorted"
+					mv "$created_links.new.sorted" "$created_links"
+					rm -f "$created_links.new"
+				else
+					rm -f "$created_links.new"
+				fi
+			fi
+		fi
+		;;
+esac
+
+#DEBHELPER#
+
+exit 0

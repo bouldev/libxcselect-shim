@@ -1,0 +1,8 @@
+libxcselect.dylib
+libxcrun.dylib
+installondemand
+src/misc/shim-bins/xcrun
+src/misc/shim-bins/tool-shim
+src/misc/shim-bins/xtool-shim
+src/misc/shim-bins/tool-shim.plist
+src/misc/shim-bins/xtool-shim.plist

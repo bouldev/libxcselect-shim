@@ -1,0 +1,4 @@
+@ROOT_PATH@/usr/include/xcselect.h
+@ROOT_PATH@/usr/include/xcselect.modulemap
+@ROOT_PATH@/usr/include/xcselect_private.h
+@ROOT_PATH@/usr/include/xcselect_config_internal.h

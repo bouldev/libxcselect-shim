@@ -2,6 +2,15 @@ XCSELECT_VER = 2397
 XCRUN_VER = 67
 
 PREFIX  := /usr
+SYSCONFDIR ?= /etc
+OPT_PREFIX ?= /opt/libxcselect-shim
+LAUNCHAGENTS_DIR ?= /Library/LaunchAgents
+INSTALLONDEMAND_BUNDLE_DIR ?= $(OPT_PREFIX)/libexec/installondemand.bundle
+INSTALLONDEMAND_EXEC_PATH ?= $(INSTALLONDEMAND_BUNDLE_DIR)/installondemand
+PATHS_DIR ?= $(SYSCONFDIR)/paths.d
+MANPATHS_DIR ?= $(SYSCONFDIR)/manpaths.d
+MANDIR ?= $(PREFIX)/share/man
+INSTALL ?= install
 SDK ?= macosx
 SYSROOT ?=
 ENABLE_CONFIG ?= 0
@@ -112,7 +121,7 @@ ifeq ($(DEBUG), 1)
 CFLAGS += -g -O0
 endif
 
-.PHONY: all libxcselect libxcrun install test-macos-install-request installondemand
+.PHONY: all libxcselect libxcrun shim-bins install test-macos-install-request installondemand
 
 all: libxcselect
 
@@ -131,8 +140,14 @@ libxcrun: libxcselect
 		$(XCRUN_EXPORTS) \
 		-o libxcrun.dylib -Wl,-no_encryption
 
+shim-bins: libxcselect
+	$(MAKE) -C src/misc/shim-bins all \
+		CC="$(CC)" \
+		CFLAGS="-I$(CURDIR)" \
+		LDFLAGS="-L$(CURDIR)"
+
 installondemand:
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(CONFIG_CFLAGS) $(INSTALLONDEMAND_CFLAGS) $(INSTALLONDEMAND_OBJCFLAGS) \
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(CONFIG_CFLAGS) $(INSTALLONDEMAND_CFLAGS) -DINSTALLONDEMAND_EXEC_PATH=\"$(INSTALLONDEMAND_EXEC_PATH)\" $(INSTALLONDEMAND_OBJCFLAGS) \
 		src/installondemand/localization.c src/installondemand/main.c src/installondemand/request.c \
 		src/toolshim/*.c $(INSTALLONDEMAND_CONFIG_SRCS) \
 		$(INSTALLONDEMAND_C_SRCS) $(INSTALLONDEMAND_M_SRCS) \
@@ -143,29 +158,43 @@ installondemand:
 install: libxcselect
 ifneq ($(filter macosx macosx.internal,$(SDK)),)
 else
-install: libxcrun installondemand
+install: libxcrun installondemand shim-bins
 endif
-	install -d $(DESTDIR)/$(PREFIX)/lib $(DESTDIR)/$(PREFIX)/include
-	install -m0644 xcselect.h $(DESTDIR)/$(PREFIX)/include
-	install -m0644 xcselect_private.h $(DESTDIR)/$(PREFIX)/include
-	sed -i '' "/#ifdef _XC_INTN/,/\/\/ _XC_INTN/d" $(DESTDIR)/$(PREFIX)/include/xcselect_private.h
-	install -m0755 libxcselect.dylib $(DESTDIR)/$(PREFIX)/lib
+	$(INSTALL) -d $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)/include
+	$(INSTALL) -m0644 xcselect.h $(DESTDIR)$(PREFIX)/include/xcselect.h
+	$(INSTALL) -m0644 xcselect.modulemap $(DESTDIR)$(PREFIX)/include/xcselect.modulemap
+	sed "/#ifdef _XC_INTN/,/\/\/ _XC_INTN/d" xcselect_private.h > $(DESTDIR)$(PREFIX)/include/xcselect_private.h
+	$(INSTALL) -m0644 xcselect_config_internal.h $(DESTDIR)$(PREFIX)/include/xcselect_config_internal.h
+	$(INSTALL) -m0755 libxcselect.dylib $(DESTDIR)$(PREFIX)/lib/libxcselect.dylib
 ifneq ($(filter macosx macosx.internal,$(SDK)),)
 else
-	install -m0755 libxcrun.dylib $(DESTDIR)/$(PREFIX)/lib
+	$(INSTALL) -m0755 libxcrun.dylib $(DESTDIR)$(PREFIX)/lib/libxcrun.dylib
+	$(INSTALL) -m0644 xcrun.h $(DESTDIR)$(PREFIX)/include/xcrun.h
 endif
-	install -d $(DESTDIR)/etc
-	install -m0644 xcselect.conf.sample $(DESTDIR)/etc
-	install -d $(DESTDIR)/$(PREFIX)/share/xcselect/toolshim.d
-	install -m0644 share/xcselect/toolshim.d/*.conf $(DESTDIR)/$(PREFIX)/share/xcselect/toolshim.d
+	$(INSTALL) -d $(DESTDIR)$(SYSCONFDIR)
+	$(INSTALL) -m0644 xcselect.conf.sample $(DESTDIR)$(SYSCONFDIR)/xcselect.conf
+	$(INSTALL) -d $(DESTDIR)$(MANDIR)/man5
+	$(INSTALL) -m0644 share/man/man5/xcselect.conf.5 $(DESTDIR)$(MANDIR)/man5/xcselect.conf.5
+	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/xcselect/toolshim.d
+	$(INSTALL) -m0644 share/xcselect/toolshim.d/*.conf $(DESTDIR)$(PREFIX)/share/xcselect/toolshim.d
 ifneq ($(filter macosx macosx.internal,$(SDK)),)
 else
-	install -d $(DESTDIR)/$(PREFIX)/libexec/DeveloperTools
-	install -m0755 installondemand $(DESTDIR)/$(PREFIX)/libexec/DeveloperTools/installondemand
-	install -m0644 src/installondemand/Localizable.loctable $(DESTDIR)/$(PREFIX)/libexec/DeveloperTools/Localizable.loctable
-	install -m0644 src/installondemand/installondemand.entitlements $(DESTDIR)/$(PREFIX)/libexec/DeveloperTools/installondemand.entitlements
-	install -d $(DESTDIR)/var/jb/Library/LaunchAgents
-	install -m0644 src/installondemand/com.apple.dt.CommandLineTools.installondemand.plist $(DESTDIR)/var/jb/Library/LaunchAgents/com.apple.dt.CommandLineTools.installondemand.plist
+	$(INSTALL) -d $(DESTDIR)$(OPT_PREFIX)/share/man/man1
+	$(INSTALL) -m0644 share/man/man1/xcrun.1 $(DESTDIR)$(OPT_PREFIX)/share/man/man1/xcrun.1
+	$(MAKE) -C src/misc/shim-bins install \
+		DESTDIR="$(DESTDIR)" \
+		PREFIX="$(PREFIX)" \
+		OPT_PREFIX="$(OPT_PREFIX)" \
+		INSTALL_SHIM_ALIASES="$(INSTALL_SHIM_ALIASES)"
+	$(INSTALL) -d $(DESTDIR)$(PATHS_DIR) $(DESTDIR)$(MANPATHS_DIR)
+	printf '%s\n' '$(OPT_PREFIX)/bin' > $(DESTDIR)$(PATHS_DIR)/libxcselect-shim
+	printf '%s\n' '$(OPT_PREFIX)/share/man' > $(DESTDIR)$(MANPATHS_DIR)/libxcselect-shim
+	$(INSTALL) -d $(DESTDIR)$(INSTALLONDEMAND_BUNDLE_DIR)
+	$(INSTALL) -m0755 installondemand $(DESTDIR)$(INSTALLONDEMAND_BUNDLE_DIR)/installondemand
+	$(INSTALL) -m0644 src/installondemand/Info.plist $(DESTDIR)$(INSTALLONDEMAND_BUNDLE_DIR)/Info.plist
+	$(INSTALL) -m0644 src/installondemand/Localizable.loctable $(DESTDIR)$(INSTALLONDEMAND_BUNDLE_DIR)/Localizable.loctable
+	$(INSTALL) -d $(DESTDIR)$(LAUNCHAGENTS_DIR)
+	sed "s#@INSTALLONDEMAND_EXEC_PATH@#$(INSTALLONDEMAND_EXEC_PATH)#g" src/installondemand/com.apple.dt.CommandLineTools.installondemand.plist > $(DESTDIR)$(LAUNCHAGENTS_DIR)/com.apple.dt.CommandLineTools.installondemand.plist
 endif
 
 test-macos-install-request: libxcselect

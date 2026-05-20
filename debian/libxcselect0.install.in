@@ -1,0 +1,4 @@
+@ROOT_PATH@/usr/lib/libxcselect.dylib
+@ROOT_PATH@/usr/share/xcselect/toolshim.d/*.conf
+@ROOT_PATH@/usr/share/man/man5/xcselect.conf.5
+@ROOT_PATH@/etc/xcselect.conf

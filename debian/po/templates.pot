@@ -1,0 +1,41 @@
+# libxcselect-shim debconf templates
+# Copyright (C) 2026 Torrekie
+# This file is distributed under the same license as the libxcselect-shim package.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: libxcselect-shim 2397+67\n"
+"Report-Msgid-Bugs-To: Torrekie <me@torrekie.dev>\n"
+"POT-Creation-Date: 2026-05-17 00:00+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. Type: boolean
+#. Description
+#: ../xcselect-tool-shim.templates:4
+msgid "Create Command Line Tools shim links in /usr/bin?"
+msgstr ""
+
+#. Type: boolean
+#. Description
+#: ../xcselect-tool-shim.templates:4
+msgid "The tool shims are installed under the libxcselect-shim private bin directory. This package can also create /usr/bin links for missing tool names only. Existing commands are left untouched."
+msgstr ""
+
+#. Type: boolean
+#. Description
+#: ../xcselect-xtool-shim.templates:4
+msgid "Create Xcode-only shim links in /usr/bin?"
+msgstr ""
+
+#. Type: boolean
+#. Description
+#: ../xcselect-xtool-shim.templates:4
+msgid "The Xcode-only shims are installed under the libxcselect-shim private bin directory. This package can also create /usr/bin links for missing tool names only. Existing commands are left untouched."
+msgstr ""

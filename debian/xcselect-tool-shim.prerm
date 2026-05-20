@@ -1,0 +1,64 @@
+#!/bin/sh
+set -e
+
+detect_root()
+{
+	if [ -d /var/jb/opt/libxcselect-shim ] || [ -d /var/jb/usr ]; then
+		printf '%s\n' /var/jb
+	elif [ -d /opt/libxcselect-shim ] || [ -d /usr ]; then
+		printf '%s\n' ''
+	else
+		printf '%s\n' ''
+	fi
+}
+
+remove_recorded_links()
+{
+	record=$1
+	removed=false
+	if [ -r "$record" ]; then
+		while IFS= read -r dst; do
+			[ -n "$dst" ] || continue
+			case "$dst" in
+				"$root"/usr/bin/*) ;;
+				*) continue ;;
+			esac
+			if [ -L "$dst" ]; then
+				target=$(readlink "$dst")
+				case "$target" in
+					"$root"/opt/libxcselect-shim/bin/*|../opt/libxcselect-shim/bin/*)
+						rm -f "$dst"
+						removed=true
+						;;
+				esac
+			fi
+		done < "$record"
+		rm -f "$record"
+		$removed && return 0
+	fi
+	return 1
+}
+
+case "$1" in
+	remove|deconfigure)
+		root=$(detect_root)
+		record="$root/var/lib/libxcselect-shim/xcselect-tool-shim.links"
+		if ! remove_recorded_links "$record"; then
+			list="$root/opt/libxcselect-shim/share/shim-bins/tool-shim.txt"
+			if [ -r "$list" ]; then
+			while IFS= read -r shim; do
+				[ -n "$shim" ] || continue
+				dst="$root/usr/bin/$shim"
+				src="$root/opt/libxcselect-shim/bin/$shim"
+				if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
+					rm -f "$dst"
+				fi
+			done < "$list"
+			fi
+		fi
+		;;
+esac
+
+#DEBHELPER#
+
+exit 0

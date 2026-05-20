@@ -1,0 +1,2 @@
+# Darwin command binary installed as the xcrun dispatcher.
+package-contains-binary-or-object

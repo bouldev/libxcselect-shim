@@ -1,12 +1,9 @@
 #ifndef __SHIM_MARKER_H__
 #define __SHIM_MARKER_H__
 
-#include <xcselect.h>
+#include <stdbool.h>
+#include <stdint.h>
 
-struct xcrun_shim_section_header
-{
-	uint64_t message;
-	uint64_t message2;
-};
+void xcselect_invoke_xcrun(const char *tool_name, int argc, char *argv[], bool require_xcode);
 
 #endif

@@ -7,7 +7,9 @@
 #include <stddef.h>
 
 #define INSTALLONDEMAND_SERVICE_NAME "com.apple.dt.CommandLineTools.installondemand"
-#define INSTALLONDEMAND_EXEC_PATH "/var/jb/usr/libexec/DeveloperTools/installondemand"
+#ifndef INSTALLONDEMAND_EXEC_PATH
+#define INSTALLONDEMAND_EXEC_PATH "/var/jb/opt/libxcselect-shim/libexec/installondemand.bundle/installondemand"
+#endif
 
 typedef struct installondemand_request {
 	char tool_name[256];
