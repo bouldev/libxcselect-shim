@@ -4,8 +4,6 @@
 @ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/genstrings
 @ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/ibtool
 @ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/ictool
-@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/instruments
-@ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/iprofiler
 @ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/opendiff
 @ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/sdef
 @ROOT_PATH@/opt/libxcselect-shim/libexec/xtool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/sdp

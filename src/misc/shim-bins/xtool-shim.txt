@@ -4,8 +4,6 @@ desdp
 genstrings
 ibtool
 ictool
-instruments
-iprofiler
 opendiff
 sdef
 sdp

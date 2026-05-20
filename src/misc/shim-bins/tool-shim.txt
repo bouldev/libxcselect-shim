@@ -1,16 +1,9 @@
-BuildStrings
-CpMac
 DeRez
 GetFileInfo
-MergePef
-MvMac
 ResMerger
 Rez
-RezDet
-RezWack
 SetFile
 SplitForks
-UnRezWack
 ar
 as
 asa
@@ -58,7 +51,6 @@ lorder
 m4
 make
 mig
-mkdep
 nm
 nmedit
 objdump
@@ -67,8 +59,6 @@ pagestuff
 pip3
 python3
 ranlib
-rebase
-redo_prebinding
 resolveLinks
 rpcgen
 segedit

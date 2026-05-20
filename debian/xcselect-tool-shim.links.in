@@ -1,16 +1,9 @@
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/BuildStrings
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/CpMac
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/DeRez
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/GetFileInfo
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/MergePef
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/MvMac
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/ResMerger
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/Rez
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/RezDet
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/RezWack
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/SetFile
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/SplitForks
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/UnRezWack
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/ar
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/as
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/asa
@@ -58,7 +51,6 @@
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/m4
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/make
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/mig
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/mkdep
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/nm
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/nmedit
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/objdump
@@ -67,8 +59,6 @@
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/pip3
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/python3
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/ranlib
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/rebase
-@ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/redo_prebinding
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/resolveLinks
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/rpcgen
 @ROOT_PATH@/opt/libxcselect-shim/libexec/tool-shim @ROOT_PATH@/opt/libxcselect-shim/bin/segedit
