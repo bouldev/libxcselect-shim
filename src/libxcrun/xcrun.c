@@ -912,6 +912,16 @@ unknown_utility:
 		error("The subversion command line tools are no longer provided by Xcode.");
 		exit(72);
 	}
+#if !TARGET_OS_OSX && ENABLE_PLATFORM_EXTENSIONS
+	if (toolshim_loaded && toolshim_resolution.kind == TOOLSHIM_PROVIDER_PACKAGE
+	    && toolshim_resolution.package_name && *toolshim_resolution.package_name) {
+		error("Install the %s package to use %s.", toolshim_resolution.package_name, utility);
+		if (!xcrun_unknown_utility_handler) {
+			toolshim_resolution_clear(&toolshim_resolution);
+			exit(72);
+		}
+	}
+#endif
 	if (xcrun_unknown_utility_handler) {
 		escaped_path = path_escape_shell_copy(utility);
 #if !TARGET_OS_OSX && ENABLE_PLATFORM_EXTENSIONS

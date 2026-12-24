@@ -24,6 +24,20 @@ The tree currently includes:
 - an iOS install-on-demand receiver that can suggest the package needed for a
   missing developer tool
 
+## Building for a prefix
+
+Set `PREFIX` and `SYSCONFDIR` to the final library and configuration
+prefixes. For example, a build with `PREFIX=/opt/dev/usr` and
+`SYSCONFDIR=/opt/dev/etc` finds its package registry below
+`/opt/dev/usr/share/xcselect/toolshim.d`. The default developer root
+is the directory above `usr`. Set `DEVELOPER_ROOT` explicitly for other
+layouts. Use `DESTDIR` only for staging.
+
+The libraries, shims and prompt receiver accept the caller's compiler
+and linker flags. iOS builders that already supply the platform libraries,
+deployment target and signatures can pass `PLATFORM_LIBS=`,
+`INSTALLONDEMAND_CFLAGS=` and `INSTALLONDEMAND_SIGN=` on the make command line.
+
 ## Documentation
 
 - [docs/extensions.md](docs/extensions.md)

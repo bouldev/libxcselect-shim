@@ -2,6 +2,7 @@ XCSELECT_VER = 2397
 XCRUN_VER = 67
 
 PREFIX  := /usr
+DEVELOPER_ROOT ?= $(patsubst %/usr,%,$(PREFIX))
 SYSCONFDIR ?= /etc
 OPT_PREFIX ?= /opt/libxcselect-shim
 LAUNCHAGENTS_DIR ?= /Library/LaunchAgents
@@ -23,9 +24,13 @@ ENABLE_PLATFORM_EXTENSIONS := 1
 endif
 endif
 
-CFLAGS  := -D_XC_INTN -DXCSELECT_VER=\"$(XCSELECT_VER)\" -DENABLE_CONFIG=$(ENABLE_CONFIG) -DENABLE_PLATFORM_EXTENSIONS=$(ENABLE_PLATFORM_EXTENSIONS) -I. -std=c99
-LDFLAGS += -dynamiclib
-CPPFLAGS :=
+XC_CFLAGS := -D_XC_INTN -DXCSELECT_VER=\"$(XCSELECT_VER)\" -DENABLE_CONFIG=$(ENABLE_CONFIG) -DENABLE_PLATFORM_EXTENSIONS=$(ENABLE_PLATFORM_EXTENSIONS) -I. -std=c99
+XC_CPPFLAGS := -DXCSELECT_DEFAULT_ROOT='"$(if $(DEVELOPER_ROOT),$(DEVELOPER_ROOT),/)"' \
+	-D_PATH_XCSELECT_LIB='"$(PREFIX)/lib/libxcselect.dylib"' \
+	-D_PATH_XCSELECT_CONF='"$(SYSCONFDIR)/xcselect.conf"' \
+	-D_PATH_XCSELECT_CONF_D='"$(SYSCONFDIR)/xcselect.d"' \
+	-D_PATH_XCSELECT_TOOLSHIM_D='"$(PREFIX)/share/xcselect/toolshim.d"' \
+	-D_PATH_XCSELECT_LOCAL_TOOLSHIM_D='"$(PREFIX)/local/share/xcselect/toolshim.d"'
 CONFIG_CFLAGS :=
 CONFIG_LIBS :=
 PLATFORM_LIBS :=
@@ -64,7 +69,7 @@ CONFIG_LIB_DIR ?= /opt/homebrew/lib
 CONFIG_LINK_MODE ?= dynamic
 
 ifneq ($(SYSROOT),)
-CFLAGS += -isysroot $(SYSROOT)
+XC_CFLAGS += -isysroot $(SYSROOT)
 endif
 
 ifeq ($(ENABLE_CONFIG),1)
@@ -118,7 +123,7 @@ endif
 DEBUG	:= 0
 
 ifeq ($(DEBUG), 1)
-CFLAGS += -g -O0
+XC_CFLAGS += -g -O0
 endif
 
 .PHONY: all libxcselect libxcrun shim-bins install test-macos-install-request installondemand
@@ -126,14 +131,14 @@ endif
 all: libxcselect
 
 libxcselect:
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(CONFIG_CFLAGS) $(XCSELECT_EXTENSION_EXPORT_CFLAGS) src/libxcselect/*.c $(XCSELECT_CONFIG_SRCS) src/misc/is_path_xcrun_shim.c $(LDFLAGS) $(XCSELECT_CONFIG_LIBS) $(PLATFORM_LIBS) \
+	$(CC) $(CPPFLAGS) $(XC_CPPFLAGS) $(CFLAGS) $(XC_CFLAGS) $(CONFIG_CFLAGS) $(XCSELECT_EXTENSION_EXPORT_CFLAGS) src/libxcselect/*.c $(XCSELECT_CONFIG_SRCS) src/misc/is_path_xcrun_shim.c $(LDFLAGS) -dynamiclib $(XCSELECT_CONFIG_LIBS) $(PLATFORM_LIBS) \
 		-Wl,-install_name,$(PREFIX)/lib/libxcselect.dylib \
 		-Wl,-current_version,1.0.0,-compatibility_version,1.0.0,-source_version,$(XCSELECT_VER) \
 		$(XCSELECT_EXPORTS) \
 		-o libxcselect.dylib -Wl,-no_encryption
 
 libxcrun: libxcselect
-	$(CC) $(CPPFLAGS) $(CFLAGS) -DXCRUN_VER=\"$(XCRUN_VER)\" src/libxcrun/*.c src/toolshim/*.c src/misc/is_path_xcrun_shim.c $(LDFLAGS) $(PLATFORM_LIBS) \
+	$(CC) $(CPPFLAGS) $(XC_CPPFLAGS) $(CFLAGS) $(XC_CFLAGS) -DXCRUN_VER=\"$(XCRUN_VER)\" src/libxcrun/*.c src/toolshim/*.c src/misc/is_path_xcrun_shim.c $(LDFLAGS) -dynamiclib $(PLATFORM_LIBS) \
 		-framework CoreFoundation -framework CoreServices \
 		-Wl,-install_name,$(PREFIX)/lib/libxcrun.dylib \
 		-Wl,-current_version,1.0.0,-compatibility_version,1.0.0,-source_version,$(XCRUN_VER) \
@@ -143,15 +148,15 @@ libxcrun: libxcselect
 shim-bins: libxcselect
 	$(MAKE) -C src/misc/shim-bins all \
 		CC="$(CC)" \
-		CFLAGS="-I$(CURDIR)" \
-		LDFLAGS="-L$(CURDIR)"
+		CFLAGS="$(CFLAGS) $(if $(SYSROOT),-isysroot $(SYSROOT)) -I$(CURDIR)" \
+		LDFLAGS="$(LDFLAGS) -L$(CURDIR)"
 
 installondemand:
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(CONFIG_CFLAGS) $(INSTALLONDEMAND_CFLAGS) -DINSTALLONDEMAND_EXEC_PATH=\"$(INSTALLONDEMAND_EXEC_PATH)\" $(INSTALLONDEMAND_OBJCFLAGS) \
+	$(CC) $(CPPFLAGS) $(XC_CPPFLAGS) $(CFLAGS) $(XC_CFLAGS) $(CONFIG_CFLAGS) $(INSTALLONDEMAND_CFLAGS) -DINSTALLONDEMAND_EXEC_PATH=\"$(INSTALLONDEMAND_EXEC_PATH)\" $(INSTALLONDEMAND_OBJCFLAGS) \
 		src/installondemand/localization.c src/installondemand/main.c src/installondemand/request.c \
 		src/toolshim/*.c $(INSTALLONDEMAND_CONFIG_SRCS) \
 		$(INSTALLONDEMAND_C_SRCS) $(INSTALLONDEMAND_M_SRCS) \
-		$(INSTALLONDEMAND_LIBS) $(INSTALLONDEMAND_CONFIG_LIBS) -framework CoreFoundation \
+		$(LDFLAGS) $(INSTALLONDEMAND_LIBS) $(INSTALLONDEMAND_CONFIG_LIBS) -framework CoreFoundation \
 		-o installondemand
 	$(INSTALLONDEMAND_SIGN)
 

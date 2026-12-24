@@ -3,10 +3,7 @@
 #include <stdlib.h>
 #include "shim_marker.h"
 
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wmain-return-type"
-
-void main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	const char *progname = getprogname();
 	const char *tool_name, *xc_tool;
@@ -23,4 +20,3 @@ void main(int argc, char *argv[])
 
 	xcselect_invoke_xcrun(xc_tool, argc - 1, argv + 1, false);
 }
-#pragma clang diagnostic pop

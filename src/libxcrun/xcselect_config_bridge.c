@@ -65,9 +65,9 @@ xcselect_config_bridge_initialize(void)
 			handle = xcselect_config_bridge_open_candidate(path);
 		}
 	}
-#if !TARGET_OS_OSX
+#ifdef _PATH_XCSELECT_LIB
 	if (!handle) {
-		handle = xcselect_config_bridge_open_candidate("/var/jb/usr/lib/libxcselect.dylib");
+		handle = xcselect_config_bridge_open_candidate(_PATH_XCSELECT_LIB);
 	}
 #endif
 	if (!handle) {

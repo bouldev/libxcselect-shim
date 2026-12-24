@@ -17,17 +17,17 @@ xtool-shim.plist:
 	sh write-info-plist.sh $@ xtool-shim com.apple.dt.xcode_select.xtool-shim
 
 tool-shim: shim_marker.c tool-shim.c tool-shim.plist
-	$(CC) $(CFLAGS) $(SHIM_CFLAGS) shim_marker.c tool-shim.c \
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SHIM_CFLAGS) shim_marker.c tool-shim.c \
 		$(LDFLAGS) $(SHIM_PLIST_LDFLAGS) -lxcselect \
 		-o $@
 
 xtool-shim: shim_marker.c xtool-shim.c xtool-shim.plist
-	$(CC) $(CFLAGS) $(SHIM_CFLAGS) shim_marker.c xtool-shim.c \
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SHIM_CFLAGS) shim_marker.c xtool-shim.c \
 		$(LDFLAGS) $(SHIM_PLIST_LDFLAGS) -lxcselect \
 		-o $@
 
 xcrun: shim_marker.c xcrun.c
-	$(CC) $(CFLAGS) $(SHIM_CFLAGS) shim_marker.c xcrun.c \
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SHIM_CFLAGS) shim_marker.c xcrun.c \
 		$(LDFLAGS) -lxcselect \
 		-o $@
 

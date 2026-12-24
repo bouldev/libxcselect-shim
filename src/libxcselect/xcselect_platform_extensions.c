@@ -98,8 +98,12 @@ bool xcselect_non_osx_default_developer_root(char *buffer, size_t buffer_size)
 		return true;
 	}
 #endif
+#ifdef XCSELECT_DEFAULT_ROOT
+	return xcselect_non_osx_normalize_developer_root(XCSELECT_DEFAULT_ROOT, buffer, buffer_size);
+#else
 	return xcselect_non_osx_normalize_developer_root("/var/jb", buffer, buffer_size)
 	    || xcselect_non_osx_normalize_developer_root("/", buffer, buffer_size);
+#endif
 }
 
 XC_HIDDEN

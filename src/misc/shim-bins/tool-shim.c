@@ -3,10 +3,7 @@
 
 extern char **_NSGetProgname(void);
 
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wmain-return-type"
-
-void main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	char *progname = *_NSGetProgname();
 	char *tool_name = "clang";
@@ -19,4 +16,3 @@ void main(int argc, char *argv[])
 
 	xcselect_invoke_xcrun(tool_name, argc - 1, argv + 1, false);
 }
-#pragma clang diagnostic pop
